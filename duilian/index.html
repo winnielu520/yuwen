@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对联 · 水墨画廊</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<style>
+  @font-face {
+    font-family: "Ma Shan Zheng";
+    src: url("MaShanZheng-Regular.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  :root {
+    --paper: #f5efe1;
+    --paper-2: #faf6eb;
+    --ink: #2a241b;
+    --ink-2: #4b4436;
+    --ink-3: #8b8271;
+    --seal: #b3362b;
+    --seal-deep: #8f2a21;
+    --silk: #ede1c4;
+    --brush: "Ma Shan Zheng", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
+    --kai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "楷体", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 22px 14px 50px;
+    overflow-x: hidden;
+  }
+  .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .bg svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 46vh; display: block; }
+  .mist {
+    position: absolute; bottom: 30vh; left: -10%; width: 120%; height: 180px;
+    background: radial-gradient(closest-side, rgba(42,36,27,0.10), transparent 70%);
+    filter: blur(22px); animation: drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+
+  header, .toolbar, .gallery, .empty { position: relative; z-index: 1; }
+
+  header { text-align: center; margin: 2px 0 16px; }
+  .seal-top {
+    display: inline-grid; place-items: center;
+    width: 46px; height: 46px;
+    background: var(--seal); color: #fdf6e9;
+    font-family: var(--kai); font-size: 20px; line-height: 1.05;
+    border-radius: 7px;
+    box-shadow: inset 0 0 0 3px rgba(253,246,233,0.9), 0 6px 14px rgba(179,54,43,0.22);
+    transform: rotate(-4deg); letter-spacing: 1px;
+  }
+  h1 { margin: 12px 0 4px; font-family: var(--brush); font-weight: 400; font-size: 44px; letter-spacing: 14px; text-indent: 14px; }
+  .kicker { display: inline-block; font-family: var(--kai); color: var(--ink-2); font-size: 15px; letter-spacing: 5px; }
+  .brushline {
+    width: 220px; height: 10px; margin: 12px auto 0;
+    background: radial-gradient(60% 100% at 50% 0, rgba(42,36,27,0.55), transparent 70%);
+    opacity: .55; clip-path: polygon(0 40%, 100% 0, 96% 70%, 4% 100%);
+  }
+
+  .toolbar {
+    width: min(980px, 96vw); display: flex; flex-wrap: wrap; align-items: center;
+    gap: 10px; margin-bottom: 16px;
+  }
+  .search {
+    flex: 1 1 220px; padding: 10px 14px;
+    background: var(--paper-2); border: 1px solid rgba(42,36,27,0.25); border-radius: 4px;
+    font-family: var(--kai); font-size: 16px; color: var(--ink);
+  }
+  .search:focus { outline: none; border-color: var(--seal); }
+  .chip {
+    padding: 6px 14px; border: 1px solid rgba(42,36,27,0.25); background: var(--paper-2);
+    border-radius: 20px; cursor: pointer; font-family: var(--kai); font-size: 14px; color: var(--ink-2);
+    transition: all .15s ease;
+  }
+  .chip:hover { border-color: var(--seal); color: var(--seal); }
+  .chip.on { background: var(--ink); color: #f5efe1; border-color: var(--ink); }
+  .count { font-family: var(--kai); color: var(--ink-3); font-size: 14px; margin-left: auto; }
+
+  .gallery {
+    width: min(980px, 96vw);
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    gap: 14px; padding-bottom: 30px;
+  }
+  .gcard {
+    position: relative; background: var(--paper-2);
+    border: 1px solid rgba(42,36,27,0.20); border-radius: 5px; overflow: hidden;
+    cursor: pointer; box-shadow: 0 8px 18px rgba(42,36,27,0.08);
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .gcard:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(42,36,27,0.14); }
+  .gcard .thumb { aspect-ratio: 1/1; background: linear-gradient(180deg, #e9e2d0, #f3ecdc); overflow: hidden; }
+  .gcard .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gcard .thumb.nopic { display: grid; place-items: center; font-family: var(--brush); font-size: 30px; color: var(--ink-2); }
+  .gcard .txt { padding: 9px 11px 11px; }
+  .gcard .u { font-family: var(--kai); font-size: 15px; color: var(--ink); line-height: 1.3; }
+  .gcard .d { font-family: var(--kai); font-size: 13px; color: var(--ink-3); margin-top: 2px; line-height: 1.3; }
+  .gcard .fav {
+    position: absolute; top: 7px; right: 7px; width: 26px; height: 26px;
+    border: none; border-radius: 50%; background: rgba(250,246,235,0.92);
+    color: #cfbe9e; font-size: 15px; cursor: pointer; line-height: 1;
+    box-shadow: 0 2px 6px rgba(42,36,27,0.15);
+  }
+  .gcard .fav.on { color: var(--seal); }
+
+  .empty { width: min(980px, 96vw); text-align: center; font-family: var(--kai); color: var(--ink-3); padding: 60px 0; font-size: 18px; }
+
+  /* ---------- 详情弹层 ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; padding: 12px;
+    background: rgba(28,24,18,0.62); backdrop-filter: blur(4px);
+  }
+  .overlay.show { display: flex; }
+  .obox { position: relative; }
+  .stage { position: relative; width: min(780px, 96vw); height: 450px; }
+
+  .card {
+    position: absolute; inset: 0;
+    background: var(--paper-2);
+    border: 1px solid rgba(42,36,27,0.20); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 22px 46px rgba(42,36,27,0.22), 0 0 0 4px rgba(245,239,225,0.6);
+    display: flex; flex-direction: row;
+  }
+  .scene {
+    position: relative; flex: 0 0 56%; height: 100%; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #eae3d2 0%, transparent 60%), linear-gradient(180deg, #e9e2d0, #f3ecdc);
+  }
+  .frame {
+    position: absolute; left: 22px; right: 22px; top: 16px; bottom: 16px;
+    background: linear-gradient(180deg, #efe5ca, #e9dcc0); padding: 26px 15px 15px; overflow: hidden;
+    border: 1px solid rgba(42,36,27,0.32); outline: 1px solid rgba(42,36,27,0.15); outline-offset: 5px;
+    box-shadow: 0 10px 24px rgba(42,36,27,0.16);
+  }
+  .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(42,36,27,0.09); }
+  .frame img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    animation: kenburns 18s ease-in-out infinite alternate; will-change: transform;
+  }
+  @keyframes kenburns { 0% { transform: scale(1.04) translate(0,0); } 100% { transform: scale(1.14) translate(-2.4%,1.4%); } }
+
+  .seal-num {
+    position: absolute; right: 42px; bottom: 36px; z-index: 5;
+    display: grid; place-items: center; width: 32px; height: 32px;
+    background: var(--seal); color: #fdf6e9; font-family: var(--kai); font-size: 13px;
+    border-radius: 5px; box-shadow: inset 0 0 0 2px rgba(253,246,233,0.85); opacity: .95; letter-spacing: -1px;
+  }
+  .p { position: absolute; top: -22px; pointer-events: none; will-change: transform, opacity; z-index: 4; }
+  .p.rain { width: 2px; height: 16px; border-radius: 2px; background: linear-gradient(rgba(139,130,113,0), rgba(139,130,113,.6)); }
+  .p.petal { width: 11px; height: 11px; background: #e3a49a; border-radius: 50% 50% 50% 4px; opacity: .9; }
+  .p.snow { width: 9px; height: 9px; background: #fff; border-radius: 50%; box-shadow: 0 0 7px rgba(255,255,255,.95); }
+  @keyframes fall {
+    0% { transform: translateY(0) translateX(0) rotate(0); opacity: 0; }
+    8% { opacity: .9; }
+    100% { transform: translateY(380px) translateX(var(--dx,0)) rotate(360deg); opacity: 0; }
+  }
+
+  .body { flex: 1 1 44%; min-width: 0; padding: 16px 22px 16px 20px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .badge {
+    font-family: var(--kai); color: var(--seal-deep); border: 1px solid rgba(179,54,43,0.45);
+    padding: 3px 12px; border-radius: 3px; font-size: 14px; letter-spacing: 2px; background: rgba(179,54,43,0.05);
+  }
+  .speak {
+    border: 1px solid rgba(42,36,27,0.35); background: transparent; border-radius: 20px;
+    padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--ink-2); transition: all .18s ease;
+  }
+  .speak:hover { background: rgba(42,36,27,0.07); }
+  .couplet { margin-top: 8px; }
+  .row { display: flex; align-items: flex-end; gap: 15px; }
+  .row .lab { font-family: var(--kai); font-size: 13px; color: var(--seal-deep); writing-mode: vertical-rl; letter-spacing: 2px; opacity: .9; }
+  .zi { display: inline-flex; flex-direction: column; align-items: center; margin: 0 1px; }
+  .zi i { font-style: normal; font-size: 11px; color: var(--ink-3); line-height: 1; height: 13px; }
+  .zi em { font-style: normal; font-size: 40px; line-height: 1.18; font-family: var(--brush); font-weight: 400; }
+  .zi em { opacity: 0; animation: inkIn .46s both cubic-bezier(.2,.7,.3,1); animation-delay: calc(var(--i) * .13s + .25s); }
+  @keyframes inkIn {
+    0% { opacity: 0; transform: translateY(10px) scale(.55); filter: blur(6px); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  .lower { margin-top: 2px; }
+  .meaning {
+    margin-top: 9px; font-size: 15px; line-height: 1.6; color: var(--ink-2);
+    border-top: 1px dashed rgba(42,36,27,0.28); padding-top: 8px; font-family: var(--kai);
+  }
+  .dui { margin-top: 4px; font-size: 13px; color: var(--ink-3); letter-spacing: 1px; font-family: var(--kai); }
+  .dui b { color: var(--seal); font-weight: 700; }
+
+  .xclose {
+    position: absolute; top: -16px; right: -16px; z-index: 6; width: 38px; height: 38px;
+    border-radius: 50%; border: 1px solid rgba(42,36,27,0.35); background: var(--paper-2);
+    font-size: 17px; cursor: pointer; color: var(--ink);
+  }
+  .navbtn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 44px; height: 44px;
+    border-radius: 50%; border: 1px solid rgba(42,36,27,0.3); background: var(--paper-2);
+    font-size: 19px; cursor: pointer; color: var(--ink);
+  }
+  .navbtn.prev { left: -18px; } .navbtn.next { right: -18px; }
+  .navbtn:hover, .xclose:hover { border-color: var(--seal); color: var(--seal); }
+  .dfav {
+    position: absolute; top: -16px; left: -16px; z-index: 6; width: 38px; height: 38px;
+    border-radius: 50%; border: 1px solid rgba(42,36,27,0.35); background: var(--paper-2);
+    font-size: 17px; cursor: pointer; color: #cfbe9e;
+  }
+  .dfav.on { color: var(--seal); }
+
+  @media (max-width: 640px) {
+    .stage { height: 700px; }
+    .card { flex-direction: column; }
+    .scene { flex: 0 0 47%; width: 100%; }
+    .body { flex: 1 1 53%; padding: 14px 18px 16px; }
+    h1 { font-size: 36px; letter-spacing: 12px; }
+    .zi em { font-size: 34px; }
+    .overlay { align-items: flex-start; overflow: auto; }
+    .obox { margin-top: 10px; }
+  }
+  @media (max-width: 400px) {
+    .zi em { font-size: 28px; }
+    .meaning { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg">
+    <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1190" cy="120" r="62" fill="none" stroke="#2a241b" stroke-opacity="0.10" stroke-width="2"/>
+      <g stroke="#2a241b" stroke-width="2.4" fill="none" opacity="0.20" stroke-linecap="round">
+        <path d="M1096 190 q14 -14 28 -2"/>
+        <path d="M1128 192 q14 -14 28 -2"/>
+      </g>
+      <path d="M0 620 L0 500 Q220 390 440 480 T920 440 T1440 500 L1440 620 Z" fill="#2a241b" opacity="0.05"/>
+      <path d="M0 620 L0 548 Q280 460 560 540 T1080 500 T1440 548 L1440 620 Z" fill="#2a241b" opacity="0.08"/>
+      <path d="M0 620 L0 582 Q340 510 660 584 T1440 578 L1440 620 Z" fill="#2a241b" opacity="0.12"/>
+    </svg>
+    <div class="mist"></div>
+  </div>
+
+  <header>
+    <div class="seal-top">慢慢</div>
+    <h1>对联</h1>
+    <div class="kicker">慢慢语文 · 水墨画廊</div>
+    <div class="brushline"></div>
+  </header>
+
+  <div class="toolbar">
+    <input class="search" id="q" type="text" placeholder="输入一个字搜索，如：春">
+    <button class="chip on" data-z="0" type="button">全部</button>
+    <button class="chip" data-z="4" type="button">四言</button>
+    <button class="chip" data-z="5" type="button">五言</button>
+    <button class="chip" id="favfilter" type="button">♡ 只看收藏</button>
+    <button class="chip" id="rand" type="button">🎲 随机一副</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="gallery" id="gallery"></div>
+  <div class="empty" id="empty" style="display:none">没有找到匹配的对联</div>
+
+  <div class="overlay" id="overlay">
+    <div class="obox">
+      <div class="stage"><article class="card" id="dcard"></article></div>
+      <button class="navbtn prev" id="dprev" type="button">←</button>
+      <button class="navbtn next" id="dnext" type="button">→</button>
+      <button class="dfav" id="dfav" type="button">♥</button>
+      <button class="xclose" id="dclose" type="button">✕</button>
+    </div>
+  </div>
+
+<script>
+var cards = [{"up":[["tiān","天"],["hán","寒"],["yā","鸦"],["jù","聚"]],"down":[["shuǐ","水"],["nuǎn","暖"],["yú","鱼"],["yóu","游"]],"m":"天气冷了，乌鸦聚在一起；水变暖了，鱼儿游来游去","dui":"天—水　寒—暖　鸦—鱼　聚—游","say":"天寒鸦聚，水暖鱼游。","tag":"四言联","fx":null,"img":"0001_天寒鸦聚_水暖鱼游.jpg"},{"up":[["gōng","公"],["píng","平"],["chǔ","处"],["shì","事"]],"down":[["zhèng","正"],["zhí","直"],["wéi","为"],["rén","人"]],"m":"做事情要公平，做人要正直","dui":"公—正　平—直　处—为　事—人","say":"公平处事，正直为人。","tag":"四言联","fx":null,"img":"0002_公平处事_正直为人.jpg"},{"up":[["zūn","尊"],["shī","师"],["zhòng","重"],["jiào","教"]],"down":[["wèi","为"],["guó","国"],["péi","培"],["cái","才"]],"m":"尊敬老师、重视教育，为国家培养人才","dui":"尊—为　师—国　重—培　教—才","say":"尊师重教，为国培才。","tag":"四言联","fx":null,"img":"0003_尊师重教_为国培才.jpg"},{"up":[["cháng","长"],["hé","河"],["yǒu","有"],["àn","岸"]],"down":[["xué","学"],["hǎi","海"],["wú","无"],["yá","涯"]],"m":"长长的河有两岸，知识的大海却没有边际，提醒我们学习没有尽头","dui":"长—学　河—海　有—无　岸—涯","say":"长河有岸，学海无涯。","tag":"四言联","fx":null,"img":"0004_长河有岸_学海无涯.jpg"},{"up":[["rén","人"],["féng","逢"],["shèng","盛"],["shì","世"]],"down":[["niǎo","鸟"],["chàng","唱"],["xīn","新"],["chūn","春"]],"m":"人们赶上了太平兴旺的好时代，鸟儿在新春里歌唱","dui":"人—鸟　逢—唱　盛—新　世—春","say":"人逢盛世，鸟唱新春。","tag":"四言联","fx":"petal","img":"0005_人逢盛世_鸟唱新春.jpg"},{"up":[["tōu","偷"],["tiān","天"],["huàn","换"],["rì","日"]],"down":[["dǎo","倒"],["hǎi","海"],["fān","翻"],["jiāng","江"]],"m":"两个都是成语","dui":"偷—倒　天—海　换—翻　日—江","say":"偷天换日，倒海翻江。","tag":"四言联","fx":null,"img":"0006_偷天换日_倒海翻江.jpg"},{"up":[["yī","一"],["pài","派"],["zhèng","正"],["qì","气"]],"down":[["liǎng","两"],["xiù","袖"],["qīng","清"],["fēng","风"]],"m":"一派正气指满身正气；两袖清风比喻做官清白廉洁","dui":"一—两　派—袖　正—清　气—风","say":"一派正气，两袖清风。","tag":"四言联","fx":null,"img":"0007_一派正气_两袖清风.jpg"},{"up":[["dōng","冬"],["chóng","虫"],["xià","夏"],["cǎo","草"]],"down":[["qiū","秋"],["yuè","月"],["chūn","春"],["fēng","风"]],"m":"冬虫夏草是一种珍贵的药材；秋月春风指美好的时光景色","dui":"冬—秋　虫—月　夏—春　草—风","say":"冬虫夏草，秋月春风。","tag":"四言联","fx":"petal","img":"0008_冬虫夏草_秋月春风.jpg"},{"up":[["yī","一"],["yuán","元"],["fù","复"],["shǐ","始"]],"down":[["mǎ","马"],["dào","到"],["chéng","成"],["gōng","功"]],"m":"两句都是新年的祝福语","dui":"一—马　元—到　复—成　始—功","say":"一元复始，马到成功。","tag":"四言联","fx":null,"img":"0009_一元复始_马到成功.jpg"},{"up":[["kōng","空"],["shān","山"],["niǎo","鸟"],["guò","过"]],"down":[["yōu","幽"],["gǔ","谷"],["huā","花"],["kāi","开"]],"m":"空旷的山里有鸟飞过，幽静的山谷里花儿开放","dui":"空—幽　山—谷　鸟—花　过—开","say":"空山鸟过，幽谷花开。","tag":"四言联","fx":"petal","img":"0010_空山鸟过_幽谷花开.jpg"},{"up":[["guī","归"],["xīn","心"],["sì","似"],["jiàn","箭"]],"down":[["shǒu","守"],["kǒu","口"],["rú","如"],["píng","瓶"]],"m":"两个都是成语","dui":"归—守　心—口　似—如　箭—瓶","say":"归心似箭，守口如瓶。","tag":"四言联","fx":null,"img":"0011_归心似箭_守口如瓶.jpg"},{"up":[["jiāng","江"],["tiān","天"],["mù","暮"],["yǔ","雨"]],"down":[["yě","野"],["dù","渡"],["qiū","秋"],["fēng","风"]],"m":"傍晚的江面和天空下着雨，野外的渡口吹着秋风","dui":"江—野　天—渡　暮—秋　雨—风","say":"江天暮雨，野渡秋风。","tag":"四言联","fx":"rain","img":"0012_江天暮雨_野渡秋风.jpg"},{"up":[["jīn","襟"],["rú","如"],["hǎi","海"],["kuò","阔"]],"down":[["shòu","寿"],["bǐ","比"],["shān","山"],["gāo","高"]],"m":"胸怀像大海一样宽广，寿命像高山一样长久(常用来祝人长寿)","dui":"襟—寿　如—比　海—山　阔—高","say":"襟如海阔，寿比山高。","tag":"四言联","fx":null,"img":"0013_襟如海阔_寿比山高.jpg"},{"up":[["tián","甜"],["yán","言"],["mì","蜜"],["yǔ","语"]],"down":[["yóu","油"],["zuǐ","嘴"],["huá","滑"],["shé","舌"]],"m":"甜言蜜语指好听的话，有时是为了哄人；油嘴滑舌指说话不老实、爱耍嘴皮","dui":"甜—油　言—嘴　蜜—滑　语—舌","say":"甜言蜜语，油嘴滑舌。","tag":"四言联","fx":null,"img":"0014_甜言蜜语_油嘴滑舌.jpg"},{"up":[["sān","三"],["yáng","羊"],["shēng","生"],["ruì","瑞"],["qì","气"]],"down":[["shuāng","双"],["yàn","燕"],["jiǎn","剪"],["chūn","春"],["fēng","风"]],"m":"三只羊带来吉祥的气息，一双燕子在春风里穿梭","dui":"三—双　羊—燕　生—剪　瑞—春　气—风","say":"三羊生瑞气，双燕剪春风。","tag":"五言联","fx":"petal","img":"0015_三羊生瑞气_双燕剪春风.jpg"},{"up":[["yuán","元"],["rì","日"],["kāi","开"],["chūn","春"],["jǐng","景"]],"down":[["fēng","丰"],["nián","年"],["qìng","庆"],["xià","夏"],["shí","时"]],"m":"正月初一迎来春天的景色，丰收的年份里欢庆夏天","dui":"元—丰　日—年　开—庆　春—夏　景—时","say":"元日开春景，丰年庆夏时。","tag":"五言联","fx":"petal","img":"0016_元日开春景_丰年庆夏时.jpg"},{"up":[["piàn","片"],["yún","云"],["néng","能"],["ài","碍"],["rì","日"]],"down":[["huó","活"],["shuǐ","水"],["pò","破"],["qīng","轻"],["bīng","冰"]],"m":"一片云就能把太阳遮住，流动的水能冲破薄冰","dui":"片—活　云—水　能—破　碍—轻　日—冰","say":"片云能碍日，活水破轻冰。","tag":"五言联","fx":null,"img":"0017_片云能碍日_活水破轻冰.jpg"},{"up":[["cǎo","草"],["gé","阁"],["píng","平"],["chūn","春"],["shuǐ","水"]],"down":[["chái","柴"],["mén","门"],["yǎn","掩"],["xī","夕"],["yáng","阳"]],"m":"草屋前春水涨得和岸一样平，柴门在夕阳里半掩着","dui":"草—柴　阁—门　平—掩　春—夕　水—阳","say":"草阁平春水，柴门掩夕阳。","tag":"五言联","fx":"petal","img":"0018_草阁平春水_柴门掩夕阳.jpg"},{"up":[["qín","勤"],["láo","劳"],["huó","活"],["bǎi","百"],["suì","岁"]],"down":[["jié","节"],["jiǎn","俭"],["fù","富"],["qiān","千"],["qiū","秋"]],"m":"勤劳能让人健康长寿，节俭能让家业长久富足","dui":"勤—节　劳—俭　活—富　百—千　岁—秋","say":"勤劳活百岁，节俭富千秋。","tag":"五言联","fx":null,"img":"0019_勤劳活百岁_节俭富千秋.jpg"},{"up":[["shān","山"],["shuǐ","水"],["qiān","千"],["qiū","秋"],["huà","画"]],"down":[["hú","湖"],["guāng","光"],["sì","四"],["jì","季"],["chūn","春"]],"m":"山水像一幅千百年不变的画，湖光山色四季都像春天","dui":"山—湖　水—光　千—四　秋—季　画—春","say":"山水千秋画，湖光四季春。","tag":"五言联","fx":"petal","img":"0020_山水千秋画_湖光四季春.jpg"}];
+cards.forEach(function(c, i){
+  c.n = i + 1;
+  c.u = c.up.map(function(x){ return x[1]; }).join("");
+  c.d = c.down.map(function(x){ return x[1]; }).join("");
+  c.z = c.up.length;
+});
+
+var gallery = document.getElementById("gallery");
+var empty = document.getElementById("empty");
+var countEl = document.getElementById("count");
+var overlay = document.getElementById("overlay");
+var dcard = document.getElementById("dcard");
+
+var favs = {};
+try { favs = JSON.parse(localStorage.getItem("couplet_favs") || "{}"); } catch(e) { favs = {}; }
+function saveFavs(){ localStorage.setItem("couplet_favs", JSON.stringify(favs)); }
+
+var query = "", zFilter = 0, onlyFav = false;
+
+function pad4(n){ return ("000" + n).slice(-4); }
+
+function filtered(){
+  return cards.filter(function(c){
+    if (zFilter && c.z !== zFilter) return false;
+    if (onlyFav && !favs[c.n]) return false;
+    var q = query.trim();
+    if (q && c.u.indexOf(q) < 0 && c.d.indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function render(){
+  var list = filtered();
+  gallery.innerHTML = "";
+  countEl.textContent = "共 " + list.length + " 副";
+  empty.style.display = list.length ? "none" : "block";
+  list.forEach(function(c){
+    var g = document.createElement("div");
+    g.className = "gcard";
+    var thumb;
+    if (c.img) {
+      thumb = '<div class="thumb"><img loading="lazy" src="配图/缩略图/' + pad4(c.n) + '.jpg" alt=""></div>';
+    } else {
+      thumb = '<div class="thumb nopic">' + c.u.charAt(0) + '</div>';
+    }
+    g.innerHTML = thumb +
+      '<div class="txt"><div class="u">' + c.u + '</div><div class="d">' + c.d + '</div></div>' +
+      '<button class="fav' + (favs[c.n] ? ' on' : '') + '" type="button">♥</button>';
+    g.addEventListener("click", function(){ openDetail(c.n); });
+    g.querySelector(".fav").addEventListener("click", function(ev){
+      ev.stopPropagation();
+      favs[c.n] = !favs[c.n];
+      saveFavs();
+      render();
+    });
+    gallery.appendChild(g);
+  });
+}
+
+function cnNum(n){
+  var d = "零一二三四五六七八九";
+  if (n < 10) return d[n];
+  if (n === 10) return "十";
+  if (n < 20) return "十" + d[n - 10];
+  if (n === 20) return "二十";
+  return "" + n;
+}
+
+function fillZi(el, arr){
+  var h = "";
+  for (var i = 0; i < arr.length; i++){
+    h += '<span class="zi" style="--i:' + i + '"><i>' + arr[i][0] + '</i><em>' + arr[i][1] + '</em></span>';
+  }
+  el.innerHTML = h;
+}
+
+function particles(scene, type){
+  var n = 12;
+  for (var i = 0; i < n; i++){
+    var s = document.createElement("span");
+    s.className = "p " + type;
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.animationDuration = (3.4 + Math.random() * 3) + "s";
+    s.style.animationDelay = (Math.random() * 4) + "s";
+    s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+    scene.appendChild(s);
+  }
+}
+
+function speak(text){
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN";
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+var curList = [], curIdx = 0;
+
+function openDetail(n){
+  curList = filtered();
+  curIdx = 0;
+  for (var i = 0; i < curList.length; i++){ if (curList[i].n === n){ curIdx = i; break; } }
+  showDetail();
+}
+function showDetail(){
+  var c = curList[curIdx];
+  dcard.innerHTML =
+    '<div class="scene">' +
+      '<div class="frame"><img alt=""></div>' +
+      '<span class="seal-num">' + cnNum(c.n) + '</span>' +
+    '</div>' +
+    '<div class="body">' +
+      '<div class="topline"><span class="badge">' + c.tag + '</span><button class="speak">🔊 听一听</button></div>' +
+      '<div class="couplet"><div class="row"><span class="lab">上联</span><span class="up"></span></div>' +
+      '<div class="row lower"><span class="lab">下联</span><span class="down"></span></div></div>' +
+      '<p class="meaning"></p><p class="dui"></p>' +
+    '</div>';
+  fillZi(dcard.querySelector(".up"), c.up);
+  fillZi(dcard.querySelector(".down"), c.down);
+  dcard.querySelector(".meaning").textContent = "意思：" + c.m;
+  dcard.querySelector(".dui").innerHTML = "对仗：<b>" + c.dui + "</b>";
+  dcard.querySelector(".speak").addEventListener("click", function(){ speak(c.say); });
+  dcard.querySelector(".frame img").src = "配图/" + encodeURI(c.img);
+  if (c.fx) particles(dcard.querySelector(".scene"), c.fx);
+  document.getElementById("dfav").className = "dfav" + (favs[c.n] ? " on" : "");
+  overlay.classList.add("show");
+}
+function closeDetail(){ overlay.classList.remove("show"); }
+function detailStep(d){
+  if (!curList.length) return;
+  curIdx = (curIdx + d + curList.length) % curList.length;
+  showDetail();
+}
+
+document.getElementById("q").addEventListener("input", function(ev){ query = ev.target.value; render(); });
+document.querySelectorAll(".chip[data-z]").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    document.querySelectorAll(".chip[data-z]").forEach(function(x){ x.classList.remove("on"); });
+    ch.classList.add("on");
+    zFilter = parseInt(ch.getAttribute("data-z"), 10);
+    render();
+  });
+});
+document.getElementById("favfilter").addEventListener("click", function(){
+  onlyFav = !onlyFav;
+  this.classList.toggle("on", onlyFav);
+  render();
+});
+document.getElementById("rand").addEventListener("click", function(){
+  var list = filtered();
+  if (!list.length) return;
+  var c = list[Math.floor(Math.random() * list.length)];
+  openDetail(c.n);
+});
+document.getElementById("dprev").addEventListener("click", function(){ detailStep(-1); });
+document.getElementById("dnext").addEventListener("click", function(){ detailStep(1); });
+document.getElementById("dclose").addEventListener("click", closeDetail);
+document.getElementById("dfav").addEventListener("click", function(){
+  var c = curList[curIdx];
+  favs[c.n] = !favs[c.n];
+  saveFavs();
+  this.classList.toggle("on", favs[c.n]);
+  render();
+});
+overlay.addEventListener("click", function(ev){ if (ev.target === overlay) closeDetail(); });
+document.addEventListener("keydown", function(ev){
+  if (!overlay.classList.contains("show")) return;
+  if (ev.key === "ArrowLeft") detailStep(-1);
+  if (ev.key === "ArrowRight") detailStep(1);
+  if (ev.key === "Escape") closeDetail();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 系统文件
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# 构建脚本
+_build.py
