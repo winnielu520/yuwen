@@ -5,3 +5,7 @@ Desktop.ini
 
 # 构建脚本
 _build.py
+
+# 中间数据/脚本
+_cards.json
+_compress.py
